@@ -1,215 +1,216 @@
 {
-  "before": 43404,
-  "after": 43422,
-  "netNew": 18,
-  "fileBytesBefore": 7534938,
-  "fileBytesAfter": 7537926,
-  "gzipBytesBefore": 1563821,
-  "gzipBytesAfter": 1564317,
+  "before": 47849,
+  "after": 50456,
+  "netNew": 2607,
+  "fileBytesBefore": 8535668,
+  "fileBytesAfter": 8931396,
+  "gzipBytesBefore": 1809438,
+  "gzipBytesAfter": 1883127,
   "mode": "file",
   "ubitricityRaw": 12550,
-  "added": 18,
-  "matched": 12532,
-  "enriched": 8,
+  "added": 2607,
+  "matched": 9943,
+  "enriched": 3077,
   "skipped": 0,
   "nonUk": 0,
-  "represented": 69,
+  "represented": 71,
+  "relabelled": 3077,
   "sampleAdds": [
     {
-      "id": "ubitricity:16619",
-      "n": "12 Willenhall Road",
+      "id": "ubitricity:18337",
+      "n": "52 Queensmill Road, Outside No 52",
       "op": "Ubitricity",
-      "ad": "12 Willenhall Road, London, SE18 6TY",
-      "k": 5,
+      "ad": "52 Queensmill Road, Outside No 52, London, SW6 6JS",
+      "k": 4.8,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.48348,
-      "o": 0.06765
+      "a": 51.47998,
+      "o": -0.2203
     },
     {
-      "id": "ubitricity:16654",
-      "n": "3 Rideout Street",
+      "id": "ubitricity:6954",
+      "n": "6A Old Park Avenue",
       "op": "Ubitricity",
-      "ad": "3 Rideout Street, London, SE18 5HF",
+      "ad": "6A Old Park Avenue, London, SW12 8RH",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.48807,
-      "o": 0.05312
+      "a": 51.4517,
+      "o": -0.15478
     },
     {
-      "id": "ubitricity:16648",
-      "n": "45-55 Belson Road",
+      "id": "ubitricity:4858",
+      "n": "27 College Road",
       "op": "Ubitricity",
-      "ad": "45-55 Belson Road, London, SE18 5PU",
+      "ad": "27 College Road, London, NW10 5EL",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.49091,
-      "o": 0.05678
+      "a": 51.53153,
+      "o": -0.22563
     },
     {
-      "id": "ubitricity:16652",
-      "n": "70 Frederick Place",
+      "id": "ubitricity:4787",
+      "n": "137 Ashmore Road",
       "op": "Ubitricity",
-      "ad": "70 Frederick Place, London, SE18 7BH",
+      "ad": "137 Ashmore Road, London, W9 3DA",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.48542,
-      "o": 0.07094
+      "a": 51.53014,
+      "o": -0.20274
     },
     {
-      "id": "ubitricity:16618",
-      "n": "17 Belson Road",
+      "id": "ubitricity:11778",
+      "n": "Devonshire Street 27A",
       "op": "Ubitricity",
-      "ad": "17 Belson Road, London, SE18 5PU",
+      "ad": "Devonshire Street 27A, London, W1U 5HR",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.49088,
-      "o": 0.05606
+      "a": 51.5211,
+      "o": -0.15153
     },
     {
-      "id": "ubitricity:16649",
-      "n": "32-58 Samuel Street",
+      "id": "ubitricity:9304",
+      "n": "14 Durham Terrace",
       "op": "Ubitricity",
-      "ad": "32-58 Samuel Street, London, SE18 5LJ",
+      "ad": "14 Durham Terrace, London, W2 5PB",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.49123,
-      "o": 0.05169
+      "a": 51.51767,
+      "o": -0.19241
     },
     {
-      "id": "ubitricity:16625",
-      "n": "3 Willenhall Road",
+      "id": "ubitricity:4517",
+      "n": "5 Bracken Gardens",
       "op": "Ubitricity",
-      "ad": "3 Willenhall Road, London, SE18 6TY",
+      "ad": "5 Bracken Gardens, London, SW13 9HW",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.48324,
-      "o": 0.06813
+      "a": 51.4742,
+      "o": -0.24074
     },
     {
-      "id": "ubitricity:16632",
-      "n": "Frederick Place, Side of 190 burrage road",
+      "id": "ubitricity:17179",
+      "n": "51 Clonmel Road, Outside No 51",
       "op": "Ubitricity",
-      "ad": "Frederick Place, Side of 190 burrage road, London, SE18 7LA",
-      "k": 5,
+      "ad": "51 Clonmel Road, Outside No 51, London, SW6 5BJ",
+      "k": 4.8,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.48522,
-      "o": 0.07287
+      "a": 51.47819,
+      "o": -0.20396
     }
   ],
   "sampleEnriched": [
     {
-      "id": "ubitricity:15764",
-      "n": "47 Mornington Road",
+      "id": "ocm-286237",
+      "n": "62 Kings Road",
       "op": "Ubitricity",
       "k": 5,
       "c": [
         "T2"
       ],
-      "cap": 3,
+      "cap": 1,
       "distM": 0
     },
     {
-      "id": "ubitricity:17694",
-      "n": "13 Grove Mews, Opposite No 13",
-      "op": "Ubitricity",
-      "k": 4.8,
-      "c": [
-        "T2"
-      ],
-      "cap": 2,
-      "distM": 0
-    },
-    {
-      "id": "ubitricity:16926",
-      "n": "5 Beavor Lane, Outside 5 Merchant Terrace",
-      "op": "Ubitricity",
-      "k": 4.8,
-      "c": [
-        "T2"
-      ],
-      "cap": 2,
-      "distM": 0
-    },
-    {
-      "id": "ubitricity:10940",
-      "n": "72 Fashoda Road.",
+      "id": "ocm-287226",
+      "n": "56 Grantham Street",
       "op": "Ubitricity",
       "k": 5,
       "c": [
         "T2"
       ],
-      "cap": 2,
-      "distM": 0
+      "cap": 1,
+      "distM": 1
     },
     {
-      "id": "ubitricity:19131",
-      "n": "95-97 Ravenscourt Road, Outside 95 97",
+      "id": "ocm-136337",
+      "n": "Maida Ave 3",
       "op": "Ubitricity",
-      "k": 4.8,
+      "k": 5,
       "c": [
         "T2"
       ],
-      "cap": 2,
-      "distM": 0
+      "cap": 1,
+      "distM": 10
     },
     {
-      "id": "ubitricity:19040",
-      "n": "62 Hartswood Road, East F W O S 62",
+      "id": "ocm-286290",
+      "n": "41 Linacre Road",
       "op": "Ubitricity",
-      "k": 4.8,
+      "k": 5,
       "c": [
         "T2"
       ],
-      "cap": 2,
+      "cap": 1,
       "distM": 0
     },
     {
-      "id": "ubitricity:15514",
-      "n": "Aston Street, Junc. Pechora Way",
+      "id": "ocm-253170",
+      "n": "Oakwood Ct 1",
       "op": "Ubitricity",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 2,
+      "distM": 4
+    },
+    {
+      "id": "ocm-136030",
+      "n": "SE10 0LD",
+      "op": "Ubitricity",
+      "k": 5,
+      "c": [
+        "T2"
+      ],
+      "cap": 1,
       "distM": 0
     },
     {
-      "id": "ubitricity:2573",
-      "n": "150 Ossulston Street",
+      "id": "ocm-253151",
+      "n": "Rylett Cres 24",
+      "op": "Ubitricity",
+      "k": 5,
+      "c": [
+        "T2"
+      ],
+      "cap": 1,
+      "distM": 0
+    },
+    {
+      "id": "ocm-285927",
+      "n": "63 Russell Road",
       "op": "Ubitricity",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 2,
-      "distM": 0
+      "distM": 1
     }
   ],
-  "generated": "2026-11-07T16:09:44.157Z",
-  "note": "ubitricity UK lamp posts via Eco-Movement PCPR OCPI 2.2.1, refreshed from the 2026-11-07T16:05:12Z pull. An existing ubitricity: id is updated from that location only. A different ubitricity: id within 75 m is already represented and is not overwritten. Slow Shell Recharge Solutions lamp posts can still match; shell: hubs are left alone. Postcode matching is not used. Tariffs are not stored on sites. The token and the raw snapshot are not stored in the repo."
+  "generated": "2026-11-30T18:07:20.323Z",
+  "note": "ubitricity UK lamp posts via Eco-Movement PCPR, from the 7 Nov 2026 snapshot. Match ubitricity:<id> first, then 15 m, or 15–25 m only when the house number or street agrees. A different house number is a new pin. Matched slow Shell Recharge Solutions (UK) rows are relabelled Ubitricity and keep their ids. No OCM pin is deleted. Tariffs are unchanged. The token and the raw snapshot are not stored in the repo."
 }

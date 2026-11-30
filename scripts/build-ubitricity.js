@@ -15,12 +15,13 @@
  *   node scripts/build-ubitricity.js /path/to/ubitricity-ocpi.json
  * Also checks uploads/ubitricity-ocpi.json and .cache/ocpi/ubitricity.json.
  *
- * Dedupe: same operator within 75 m only. Open Charge Map spells these
- * "ubitricity", "Shell Recharge/Ubitricity", and (for most on-street posts)
- * "Shell Recharge Solutions (UK)". Rapid Shell hubs are not treated as the
- * same operator. The postcode rule is not used: neighbouring lamp posts share
- * a postcode and must stay separate. New feed rows are not matched against
- * each other.
+ * Dedupe is lamp-post tight, not the 75 m rule used by other networks.
+ * Match ubitricity:<ocpi-id> first. Otherwise match an existing on-street
+ * pin only within 15 m. From 15 m to 25 m, match only when the house number
+ * or street address agrees; a different house number becomes a new pin.
+ * Beyond 25 m, always add a new pin. Rapid Shell hubs are not the same
+ * network. A matched slow "Shell Recharge Solutions (UK)" pin is relabelled
+ * Ubitricity and keeps its id. Pins with no nearby feed location are kept.
  * New ids: ubitricity:<ocpi-id>
  *
  * Usage: node scripts/build-ubitricity.js [snapshot.json]
@@ -42,7 +43,8 @@ const UA = 'UK-EV-Map-build/1.0 (https://j4mhar-hash.github.io; ubitricity data 
 const DEFAULT_API_URL = 'https://open-chargepoints.com/api/ocpi/cpo/2.2.1';
 const CREDIT = 'ubitricity data via Eco-Movement';
 
-const MATCH_OP_M = 75;
+const MATCH_SAME_M = 15;
+const MATCH_ADDRESS_M = 25;
 
 const STD = {
   IEC_62196_T2: 'T2',
@@ -203,27 +205,64 @@ function stripInternal(s) {
   return o;
 }
 
+function houseNum(text) {
+  const m = String(text || '').match(/(?:^|[,\s])(\d+[a-z]?)\s+[a-z]/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
+function streetOf(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\bnull\b/g, ' ')
+    .replace(/\b[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}\b/g, ' ')
+    .replace(/\d+[a-z]?/g, ' ')
+    .replace(/\b(ubitricity|distributed|energy|systems|ltd|limited|shell|recharge|solutions|uk|london|the|and|of|opp|side)\b/g, ' ')
+    .replace(/[^a-z]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function numbersOf(item) {
+  return houseNum(item.n) || houseNum(item.ad);
+}
+
+function addressAgrees(feed, base) {
+  const fh = numbersOf(feed);
+  const bh = numbersOf(base);
+  if (fh && bh && fh !== bh) return false;
+  const fs = streetOf((feed.n || '') + ' ' + (feed.ad || ''));
+  const bs = streetOf((base.n || '') + ' ' + (base.ad || ''));
+  const streets = fs && bs && fs.length >= 4 && bs.length >= 4 && (fs === bs || fs.includes(bs) || bs.includes(fs));
+  if (fh && bh) return !fs || !bs || streets;
+  if (fh || bh) return !!streets;
+  return !!streets;
+}
+
 function findMatch(item, baseItems, grid, idIndex) {
   if (idIndex.has(item.id)) return { i: idIndex.get(item.id), dist: 0, exact: true };
   const idxs = neighbours(grid, item.a, item.o);
   let best = null;
-  let represented = false;
   for (const i of idxs) {
     const b = baseItems[i];
     if (b.access === 'private') continue;
     if (!baseIsUbitricity(b)) continue;
     const dist = metresBetween(item.a, item.o, b.a, b.o);
-    if (dist > MATCH_OP_M) continue;
-    // A different ubitricity: id is already its own lamp post. Do not copy this location onto it.
-    if (String(b.id).startsWith('ubitricity:') && b.id !== item.id) {
-      represented = true;
-      continue;
-    }
-    if (!best || dist < best.dist) best = { i, dist };
+    if (dist > MATCH_ADDRESS_M) continue;
+    if (dist > MATCH_SAME_M && !addressAgrees(item, b)) continue;
+    const otherPost = String(b.id).startsWith('ubitricity:') && b.id !== item.id;
+    if (!best || dist < best.dist) best = { i, dist, otherPost };
   }
-  if (best) return best;
-  if (represented) return { represented: true };
-  return null;
+  if (!best) return null;
+  if (best.otherPost) return { represented: true, dist: best.dist };
+  return best;
+}
+
+function relabelOnStreet(base) {
+  if (String(base.id).startsWith('shell:')) return false;
+  if (base.op !== 'Shell Recharge Solutions (UK)') return false;
+  if (base.k != null && base.k > 22) return false;
+  base.op = 'Ubitricity';
+  return true;
 }
 
 function connKw(c) {
@@ -263,8 +302,8 @@ function compactOcpi(loc) {
   if (!isFinite(lat) || !isFinite(lon)) return null;
   if (!isUkLocation(loc)) return null;
 
-  const evses = (loc.evses || []).filter(e => String(e.status || '').toUpperCase() !== 'REMOVED');
-  if ((loc.evses || []).length && evses.length === 0) return null;
+  const evses = (loc.evses || []).filter(e => !['PLANNED', 'REMOVED'].includes(String(e.status || '').toUpperCase()));
+  if (!evses.length) return null;
 
   const conns = new Set();
   let bestKw = null;
@@ -399,7 +438,9 @@ function loadLocal() {
   for (const file of localCandidates()) {
     if (!file || !fs.existsSync(file)) continue;
     console.log('Reading ubitricity snapshot', file);
-    const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const buf = fs.readFileSync(file);
+    const text = file.endsWith('.gz') ? zlib.gunzipSync(buf).toString('utf8') : buf.toString('utf8');
+    const json = JSON.parse(text);
     const locations = extractLocations(json);
     if (path.resolve(file) !== path.resolve(CACHE_FILE)) cacheLocations(locations, 'file');
     return locations;
@@ -475,7 +516,9 @@ async function main() {
     enriched = 0,
     skipped = 0,
     nonUk = 0,
-    represented = 0;
+    represented = 0,
+    relabelled = 0;
+  const claimed = new Set();
   const sampleAdds = [];
   const sampleEnriched = [];
 
@@ -496,12 +539,23 @@ async function main() {
       continue;
     }
     if (match) {
+      const base = matchItems[match.i];
+      const fh = numbersOf(item);
+      const bh = numbersOf(base);
+      if (!match.exact && claimed.has(base.id) && fh && bh && fh !== bh) {
+        byId.set(item.id, item);
+        added++;
+        continue;
+      }
+      if (!match.exact) claimed.add(base.id);
       matched++;
-      if (enrich(matchItems[match.i], item, !!match.exact)) {
+      const changed = enrich(base, item, !!match.exact);
+      const relabelledNow = !match.exact && relabelOnStreet(base);
+      if (relabelledNow) relabelled++;
+      if (changed || relabelledNow) {
         enriched++;
         if (sampleEnriched.length < 8) {
-          const b = matchItems[match.i];
-          sampleEnriched.push({ id: b.id, n: b.n, op: b.op, k: b.k, c: b.c, cap: b.cap, distM: Math.round(match.dist) });
+          sampleEnriched.push({ id: base.id, n: base.n, op: base.op, k: base.k, c: base.c, cap: base.cap, distM: Math.round(match.dist) });
         }
       }
     } else {
@@ -521,6 +575,20 @@ async function main() {
         });
       }
     }
+  }
+
+  if (added < 2140 || added > 2650) {
+    throw new Error('New ubitricity pins ' + added + ' are outside 2140–2650; not writing the dataset.');
+  }
+  for (const s of baseDoc.items) {
+    if (!byId.has(s.id)) throw new Error('Refusing to drop ' + s.id);
+  }
+  const college27 = byId.get('ubitricity:4858');
+  const college33 = matchItems.find(s => s.id === 'ocm-200536');
+  if (!college27) throw new Error('27 College Road was not added');
+  if (!college33 || college33.op !== 'Ubitricity') throw new Error('33 College Road pin was not kept and relabelled');
+  if (Math.abs(college27.a - college33.a) < 0.00001 && Math.abs(college27.o - college33.o) < 0.00001) {
+    throw new Error('27 and 33 College Road collapsed to one coordinate');
   }
 
   const outItems = [...byId.values()].map(stripInternal);
@@ -557,6 +625,7 @@ async function main() {
       skipped,
       nonUk,
       represented,
+      relabelled,
     },
   });
 
@@ -595,10 +664,11 @@ async function main() {
     skipped,
     nonUk,
     represented,
+    relabelled,
     sampleAdds,
     sampleEnriched,
     generated: meta.generated,
-    note: 'ubitricity UK lamp posts via Eco-Movement PCPR OCPI 2.2.1, refreshed from the 2026-11-07T16:05:12Z pull. An existing ubitricity: id is updated from that location only. A different ubitricity: id within 75 m is already represented and is not overwritten. Slow Shell Recharge Solutions lamp posts can still match; shell: hubs are left alone. Postcode matching is not used. Tariffs are not stored on sites. The token and the raw snapshot are not stored in the repo.',
+    note: 'ubitricity UK lamp posts via Eco-Movement PCPR, from the 7 Nov 2026 snapshot. Match ubitricity:<id> first, then 15 m, or 15–25 m only when the house number or street agrees. A different house number is a new pin. Matched slow Shell Recharge Solutions (UK) rows are relabelled Ubitricity and keep their ids. No OCM pin is deleted. Tariffs are unchanged. The token and the raw snapshot are not stored in the repo.',
   };
   fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
 
@@ -606,7 +676,7 @@ async function main() {
   console.log('Mode:', loaded.mode);
   console.log('Before:', beforeCount, 'bytes', beforeBytes, 'gzip', beforeGzip);
   console.log('After:', outItems.length, 'bytes', afterBytes, 'gzip', afterGzip);
-  console.log('Added:', added, 'matched:', matched, 'enriched:', enriched, 'represented:', represented, 'skipped:', skipped, 'nonUk:', nonUk);
+  console.log('Added:', added, 'matched:', matched, 'enriched:', enriched, 'represented:', represented, 'relabelled:', relabelled, 'skipped:', skipped, 'nonUk:', nonUk);
   console.log('Net new:', outItems.length - beforeCount);
   console.log('Wrote', OUT_PATH);
   console.log('Wrote', REPORT_PATH);
