@@ -1,126 +1,140 @@
 {
-  "before": 43380,
-  "after": 43404,
-  "netNew": 24,
+  "before": 50456,
+  "after": 50461,
+  "netNew": 5,
   "mode": "file",
-  "zestRaw": 2025,
-  "added": 24,
-  "matched": 2001,
-  "enriched": 72,
+  "zestRaw": 2015,
+  "added": 23,
+  "matched": 1992,
+  "enriched": 51,
   "skipped": 0,
   "nonUk": 0,
   "privateExcluded": 0,
-  "represented": 675,
+  "represented": 662,
+  "removed": 18,
+  "duplicateIds": 16,
+  "privateMarked": 12,
   "sampleAdds": [
     {
-      "id": "zest:631",
-      "n": "24 St Kilda's Road",
+      "id": "zest:2427",
+      "n": "John Street Car Park",
       "op": "Zest",
-      "ad": "24 St Kilda's Road, London, N16 5BZ",
-      "k": 5,
-      "c": [
-        "T2"
-      ],
-      "cap": 1,
-      "a": 51.56781,
-      "o": -0.08208
-    },
-    {
-      "id": "zest:654",
-      "n": "57 Gunton Road",
-      "op": "Zest",
-      "ad": "57 Gunton Rd, London, E5 9JT",
-      "k": 5,
-      "c": [
-        "T2"
-      ],
-      "cap": 1,
-      "a": 51.56171,
-      "o": -0.05415
-    },
-    {
-      "id": "zest:592",
-      "n": "Britannia Walk",
-      "op": "Zest",
-      "ad": "Britannia Walk, London, N1 7NG",
+      "ad": "John Street, Durham, DH7 6HH",
       "k": 22,
       "c": [
         "T2"
       ],
       "cap": 2,
-      "a": 51.52908,
-      "o": -0.08957
+      "a": 54.81883,
+      "o": -1.62492
     },
     {
-      "id": "zest:1900",
-      "n": "1C Farleigh Road",
+      "id": "zest:2567",
+      "n": "Normanton Street junc' Perry Vale",
       "op": "Zest",
-      "ad": "1C Farleigh Road, London, N16 7TD",
+      "ad": "Normanton St, London, SE23 2JF",
       "k": 22,
       "c": [
         "T2"
       ],
       "cap": 2,
-      "a": 51.55495,
-      "o": -0.07014
+      "a": 51.43539,
+      "o": -0.04469
     },
     {
-      "id": "zest:2253",
-      "n": "201A Brooke Road",
+      "id": "zest:2548",
+      "n": "Central Co-op Silkmore Lane",
       "op": "Zest",
-      "ad": "201A Brooke Road, London, E5 8AB",
+      "ad": "136 Silkmore Ln, Stafford, ST17 4JD",
+      "k": 160,
+      "c": [
+        "CCS"
+      ],
+      "cap": 4,
+      "a": 52.78883,
+      "o": -2.10605
+    },
+    {
+      "id": "zest:2530",
+      "n": "Kneller Road",
+      "op": "Zest",
+      "ad": "Kneller Road, London, SE4 2AT",
+      "k": 22,
+      "c": [
+        "T2"
+      ],
+      "cap": 2,
+      "a": 51.46011,
+      "o": -0.03785
+    },
+    {
+      "id": "zest:1757",
+      "n": "22 Foster Road",
+      "op": "Zest",
+      "ad": "22 Foster Road, Portsmouth, PO1 4HS",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.55977,
-      "o": -0.05927
+      "a": 50.80354,
+      "o": -1.08105
     },
     {
-      "id": "zest:2060",
-      "n": "20A Clovelly Road",
+      "id": "zest:1223",
+      "n": "Pendley House Whiston Road",
       "op": "Zest",
-      "ad": "20A Clovelly Road, Southsea, PO4 8DL",
+      "ad": "Pendley House Whiston Road, London, E2 8SF",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 50.79149,
-      "o": -1.06169
+      "a": 51.53497,
+      "o": -0.06481
     },
     {
-      "id": "zest:980",
-      "n": "9 Adolphus Road",
+      "id": "zest:1766",
+      "n": "Cumberland Road",
       "op": "Zest",
-      "ad": "9 Adolphus Road, London, N4 2AT",
+      "ad": "Cumberland Road, Portsmouth, PO5 1DS",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.56611,
-      "o": -0.10009
+      "a": 50.79621,
+      "o": -1.0784
     },
     {
-      "id": "zest:946",
-      "n": "Clarence Mews",
+      "id": "zest:63",
+      "n": "61 Brownlow Road",
       "op": "Zest",
-      "ad": "Clarence Mews, London, E5 8HL",
+      "ad": "61 Brownlow Road, London, E8 4NS",
       "k": 5,
       "c": [
         "T2"
       ],
       "cap": 1,
-      "a": 51.55051,
-      "o": -0.05493
+      "a": 51.53805,
+      "o": -0.0669
     }
   ],
   "sampleEnriched": [
     {
-      "id": "zest:290",
-      "n": "138 Culford Road",
+      "id": "zest:2525",
+      "n": "14 Heald Street",
+      "op": "Zest",
+      "k": 22,
+      "c": [
+        "T2"
+      ],
+      "cap": 2,
+      "distM": 0
+    },
+    {
+      "id": "zest:385",
+      "n": "204B Brooke Road",
       "op": "Zest",
       "k": 5,
       "c": [
@@ -130,8 +144,8 @@
       "distM": 0
     },
     {
-      "id": "zest:386",
-      "n": "11 Charnock Road",
+      "id": "zest:702",
+      "n": "10 Grangecourt Road",
       "op": "Zest",
       "k": 5,
       "c": [
@@ -141,8 +155,8 @@
       "distM": 0
     },
     {
-      "id": "zest:2246",
-      "n": "6A De Beauvoir Road",
+      "id": "zest:454",
+      "n": "Grayling Road",
       "op": "Zest",
       "k": 5,
       "c": [
@@ -152,61 +166,50 @@
       "distM": 0
     },
     {
-      "id": "zest:401",
-      "n": "53 Blurton Road",
+      "id": "zest:2535",
+      "n": "The Mount Mount Pleasant Lane",
       "op": "Zest",
-      "k": 5,
+      "k": 22,
       "c": [
         "T2"
       ],
-      "cap": 1,
+      "cap": 2,
       "distM": 0
     },
     {
-      "id": "zest:815",
-      "n": "42 Sylvester Road",
+      "id": "zest:1943",
+      "n": "University of Warwick - P1 Kirby Corner (DC)",
       "op": "Zest",
-      "k": 5,
+      "k": 75,
       "c": [
-        "T2"
+        "CCS"
       ],
-      "cap": 1,
+      "cap": 2,
       "distM": 0
     },
     {
-      "id": "zest:338",
-      "n": "51 Forest Road",
+      "id": "zest:1863",
+      "n": "Murray Street",
       "op": "Zest",
-      "k": 5,
+      "k": 22,
       "c": [
         "T2"
       ],
-      "cap": 1,
+      "cap": 2,
       "distM": 0
     },
     {
-      "id": "zest:930",
-      "n": "Cazenove Mansions 1 Cazenove Road",
+      "id": "zest:1923",
+      "n": "Central Co-op Hethersett",
       "op": "Zest",
-      "k": 5,
+      "k": 30,
       "c": [
-        "T2"
+        "CCS"
       ],
-      "cap": 1,
-      "distM": 0
-    },
-    {
-      "id": "zest:398",
-      "n": "13 Norcott Road",
-      "op": "Zest",
-      "k": 5,
-      "c": [
-        "T2"
-      ],
-      "cap": 1,
+      "cap": 2,
       "distM": 0
     }
   ],
-  "generated": "2026-11-07T13:27:24.630Z",
-  "note": "Official Zest open data dated 2026-11-02 (support reply 2026-11-03, no extra licence terms). Same 2,025 GB/ZST locations as the earlier Eco-Movement ingest. An existing zest: id is updated from that location only. A different zest: id within 75 m is already represented and is not overwritten. OCM Zest Charging still matches within 75 m. Tariffs are not stored on sites. The raw snapshot is not stored in the repo."
+  "generated": "2026-12-01T17:07:54.459Z",
+  "note": "Zest open data dated 2026-12-01T15:45:01Z, CC BY 4.0. Duplicate ids keep the newest last_updated (2,015 locations). zest: ids missing from this file are dropped. The 75 m / same-postcode matcher is unchanged. St Olave's and the University of Warwick campus parks are private. Bakers Yard and hospital car parks stay public. Tariffs are not stored on sites. The raw snapshot is not stored in the repo."
 }

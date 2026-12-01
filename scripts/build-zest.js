@@ -31,7 +31,10 @@ const OUT_PATH = path.join(ROOT, 'data', 'uk-chargers.js');
 const MANUAL_PATH = path.join(ROOT, 'data', 'manual-chargers.js');
 const REPORT_PATH = path.join(ROOT, 'data', 'zest-merge-report.json');
 const CACHE_DIR = path.join(ROOT, '.cache', 'ocpi');
-const CREDIT = 'Zest open data (PCPR)';
+const CREDIT = 'Zest open data (PCPR, CC BY 4.0)';
+const OPT_IN_PRIVATE = new Set([
+  '18', '1943', '1910', '1861', '846', '598', '833', '849', '602', '1417', '843', '817', '1060',
+]);
 const OPERATOR = 'Zest';
 
 const MATCH_OP_M = 75;
@@ -223,6 +226,10 @@ function syncOwn(base, feedItem) {
     base.ad = feedItem.ad;
     changed = true;
   }
+  if (feedItem.access === 'private' && base.access !== 'private') {
+    base.access = 'private';
+    changed = true;
+  }
   return changed;
 }
 
@@ -303,9 +310,32 @@ function isUkLocation(loc) {
 
 function isPrivateLocation(loc) {
   if (loc.publish === false) return true;
-  const blob = [loc.name, loc.address, loc.access].filter(Boolean).join(' ');
-  if (/\(PRIVATE\)|\bprivate\b|\brestricted\b/i.test(blob)) return true;
   return false;
+}
+
+function isOptInPrivate(loc) {
+  const id = String(loc.id);
+  if (id === '2550') return false;
+  const blob = (loc.name || '') + ' ' + (loc.address || '');
+  if (/hospital/i.test(blob)) return false;
+  if (OPT_IN_PRIVATE.has(id)) return true;
+  if (/st olave/i.test(blob)) return true;
+  if (/university of warwick/i.test(blob)) return true;
+  return false;
+}
+
+function dedupeLocations(locations) {
+  const by = new Map();
+  let dupes = 0;
+  for (const loc of locations) {
+    const id = loc && loc.id != null ? String(loc.id) : null;
+    if (!id) continue;
+    const prev = by.get(id);
+    if (!prev) { by.set(id, loc); continue; }
+    dupes++;
+    if (String(loc.last_updated || '') >= String(prev.last_updated || '')) by.set(id, loc);
+  }
+  return { locations: [...by.values()], dupes };
 }
 
 function compactOcpi(loc) {
@@ -317,8 +347,8 @@ function compactOcpi(loc) {
   const lon = +coords.longitude;
   if (!isFinite(lat) || !isFinite(lon)) return null;
   if (!isUkLocation(loc)) return null;
-  const evses = (loc.evses || []).filter(e => String(e.status || '').toUpperCase() !== 'REMOVED');
-  if ((loc.evses || []).length && evses.length === 0) return null;
+  const evses = (loc.evses || []).filter(e => !['PLANNED', 'REMOVED'].includes(String(e.status || '').toUpperCase()));
+  if (!evses.length) return null;
   const conns = new Set();
   let bestKw = null;
   for (const e of evses) {
@@ -348,6 +378,7 @@ function compactOcpi(loc) {
   if (pc) o._pc = pc;
   o._op = 'zest';
   o._feed = 'zest';
+  if (isOptInPrivate(loc)) o.access = 'private';
   return o;
 }
 
@@ -374,6 +405,7 @@ function resolveFile() {
 
 function withZestCredit(source) {
   let s = String(source || 'Open Charge Map (ocm-export)');
+  s = s.replace(/;\s*Zest open data \(PCPR(?:, CC BY 4\.0)?\)/g, '');
   const escaped = CREDIT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   s = s.replace(new RegExp(';\\s*' + escaped, 'g'), '');
   const needle = 'Connekt Charging open data (PCPR)';
@@ -398,17 +430,27 @@ function main() {
     if (!s || s.access === 'private') continue;
     if (!byId.has(s.id)) byId.set(s.id, prepareBaseItem(s));
   }
-  const baseItems = [...byId.values()];
-  const grid = buildIndex(baseItems);
   const file = resolveFile();
   if (!file) {
     console.error('No snapshot. Set ZEST_OCPI_FILE or pass a JSON path.');
     process.exit(1);
   }
   console.log('Reading Zest snapshot', file);
-  const locations = extractLocations(JSON.parse(fs.readFileSync(file, 'utf8')));
+  const rawLocations = extractLocations(JSON.parse(fs.readFileSync(file, 'utf8')));
+  const deduped = dedupeLocations(rawLocations);
+  const locations = deduped.locations;
+  const feedIds = new Set(locations.map(l => String(l.id)));
+  let removed = 0;
+  for (const id of [...byId.keys()]) {
+    if (!String(id).startsWith('zest:')) continue;
+    if (feedIds.has(id.slice(5))) continue;
+    byId.delete(id);
+    removed++;
+  }
+  const baseItems = [...byId.values()];
+  const grid = buildIndex(baseItems);
 
-  let added = 0, matched = 0, enriched = 0, skipped = 0, nonUk = 0, privateExcluded = 0, represented = 0;
+  let added = 0, matched = 0, enriched = 0, skipped = 0, nonUk = 0, privateExcluded = 0, represented = 0, privateMarked = 0;
   const sampleAdds = [];
   const sampleEnriched = [];
   let matchedOther = 0;
@@ -451,7 +493,12 @@ function main() {
       matched++;
       const base = baseItems[match.i];
       if (!isZestOrUnknown(base._op)) matchedOther++;
-      if (enrich(base, item)) {
+      let changed = enrich(base, item);
+      if (item.access === 'private' && match.dist <= 40) {
+        if (base.access !== 'private') { base.access = 'private'; changed = true; }
+        if (item.n && base.n !== item.n) { base.n = item.n; changed = true; }
+      }
+      if (changed) {
         enriched++;
         if (sampleEnriched.length < 8) {
           sampleEnriched.push({ id: base.id, n: base.n, op: base.op, k: base.k, c: base.c, cap: base.cap, distM: Math.round(match.dist) });
@@ -463,6 +510,7 @@ function main() {
       const k = cellKey(item.a, item.o);
       if (!grid.has(k)) grid.set(k, []);
       grid.get(k).push(baseItems.length - 1);
+      if (item.access === 'private') privateMarked++;
       added++;
       if (sampleAdds.length < 8) {
         sampleAdds.push({ id: item.id, n: item.n, op: item.op, ad: item.ad, k: item.k, c: item.c, cap: item.cap, a: item.a, o: item.o });
@@ -470,9 +518,24 @@ function main() {
     }
   }
   if (matchedOther) throw new Error('Zest postcode rule matched ' + matchedOther + ' other-operator sites');
+  const bakers = [...byId.values()].find(s => s.id === 'zest:2550');
+  if (!bakers || bakers.access === 'private') throw new Error('Bakers Yard must stay public');
+  for (const id of ['zest:1017', 'zest:878', 'zest:1018', 'zest:1019']) {
+    const row = byId.get(id);
+    if (row && row.access === 'private') throw new Error(id + ' hospital was marked private');
+  }
+  const school = byId.get('ocm-213943');
+  if (!school || school.access !== 'private' || !/st olave/i.test(school.n || '')) throw new Error('St Olave\'s was not marked private');
+  const warwick = [...byId.values()].filter(s => /university of warwick/i.test(s.n || '') && s.access === 'private');
+  if (warwick.length < 11) throw new Error('Warwick campus parks private: ' + warwick.length);
 
   const outItems = [...byId.values()].map(stripInternal);
   outItems.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  for (const s of baseDoc.items) {
+    if (s.access !== 'private') continue;
+    const now = outItems.find(x => x.id === s.id);
+    if (!now || now.access !== 'private') throw new Error('Existing private flag lost on ' + s.id);
+  }
   const notes = outItems.filter(s => s.note === 'Customers only').length;
   if (notes < 90) throw new Error('GeniePoint customer notes were dropped (' + notes + ')');
   if (outItems.some(s => String(s.id).startsWith('zest:') && !isFinite(s.a))) {
@@ -491,6 +554,9 @@ function main() {
       nonUk,
       privateExcluded,
       represented,
+      removed,
+      duplicateIds: deduped.dupes,
+      privateMarked: outItems.filter(s => s.access === 'private' && (/st olave|university of warwick/i.test(s.n || ''))).length,
     },
   });
   const meta = {
@@ -521,15 +587,18 @@ function main() {
     nonUk,
     privateExcluded,
     represented,
+    removed,
+    duplicateIds: deduped.dupes,
+    privateMarked: outItems.filter(s => s.access === 'private' && (/st olave|university of warwick/i.test(s.n || ''))).length,
     sampleAdds,
     sampleEnriched,
     generated: meta.generated,
-    note: 'Official Zest open data dated 2026-11-02 (support reply 2026-11-03, no extra licence terms). Same 2,025 GB/ZST locations as the earlier Eco-Movement ingest. An existing zest: id is updated from that location only. A different zest: id within 75 m is already represented and is not overwritten. OCM Zest Charging still matches within 75 m. Tariffs are not stored on sites. The raw snapshot is not stored in the repo.',
+    note: 'Zest open data dated 2026-12-01T15:45:01Z, CC BY 4.0. Duplicate ids keep the newest last_updated (2,015 locations). zest: ids missing from this file are dropped. The 75 m / same-postcode matcher is unchanged. St Olave\'s and the University of Warwick campus parks are private. Bakers Yard and hospital car parks stay public. Tariffs are not stored on sites. The raw snapshot is not stored in the repo.',
   };
   fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
   console.log('Before:', beforeCount);
   console.log('After:', outItems.length);
-  console.log('Added:', added, 'matched:', matched, 'enriched:', enriched, 'skipped:', skipped, 'private:', privateExcluded);
+  console.log('Added:', added, 'matched:', matched, 'enriched:', enriched, 'removed:', removed, 'represented:', represented, 'skipped:', skipped, 'dupes:', deduped.dupes);
   console.log('Wrote', OUT_PATH);
   console.log('Wrote', REPORT_PATH);
 }
