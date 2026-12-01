@@ -14,8 +14,11 @@
  * are V×A/1000, and three-phase is 230 V per phase × 3 × A. A voltage above
  * 300 V is line voltage (√3×V×A).
  *
- * Dedupe: Zest within 75 m. Same postcode within 100 m only when the existing
- * operator is Zest or blank. Other operators at that postcode are left alone.
+ * Dedupe is Zest-only and lamp-post tight. Match zest:<id> first. Otherwise
+ * match an existing Zest pin only within 15 m, or within 15–25 m when the
+ * house number or street agrees. A different house number, or anything
+ * farther than 25 m, is a new zest: pin. A matched Zest Charging pin is
+ * relabelled Zest. The 75 m rule used by other networks is not used here.
  *
  * New ids: zest:<ocpi-id>. Operator shown: Zest.
  *
@@ -37,8 +40,8 @@ const OPT_IN_PRIVATE = new Set([
 ]);
 const OPERATOR = 'Zest';
 
-const MATCH_OP_M = 75;
-const MATCH_PC_M = 100;
+const MATCH_SAME_M = 15;
+const MATCH_ADDRESS_M = 25;
 
 const STD = {
   IEC_62196_T2: 'T2',
@@ -233,30 +236,72 @@ function syncOwn(base, feedItem) {
   return changed;
 }
 
+function houseNum(text) {
+  const m = String(text || '').match(/(?:^|[,\s])(\d+[a-z]?)\s+[a-z]/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
+function streetOf(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\bnull\b/g, ' ')
+    .replace(/\b[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}\b/g, ' ')
+    .replace(/\d+[a-z]?/g, ' ')
+    .replace(/\b(zest|charging|ev|uk|london|the|and|of|opp|side|junc)\b/g, ' ')
+    .replace(/[^a-z]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function numbersOf(item) {
+  return houseNum(item.n) || houseNum(item.ad);
+}
+
+function addressAgrees(feed, base) {
+  const fh = numbersOf(feed);
+  const bh = numbersOf(base);
+  if (fh && bh && fh !== bh) return false;
+  const fs = streetOf((feed.n || '') + ' ' + (feed.ad || ''));
+  const bs = streetOf((base.n || '') + ' ' + (base.ad || ''));
+  const streets = fs && bs && fs.length >= 4 && bs.length >= 4 && (fs === bs || fs.includes(bs) || bs.includes(fs));
+  if (fh && bh) return !fs || !bs || streets;
+  if (fh || bh) return !!streets;
+  return !!streets;
+}
+
+function isZestDevice(b) {
+  return String(b.id).startsWith('zest:') || b._op === 'zest';
+}
+
 function findMatch(item, baseItems, grid) {
   const idxs = neighbours(grid, item.a, item.o);
   let best = null;
-  let represented = false;
   for (const i of idxs) {
     const b = baseItems[i];
+    if (b.access === 'private' && item.access !== 'private') continue;
+    if (!isZestDevice(b)) continue;
     const dist = metresBetween(item.a, item.o, b.a, b.o);
-    if (dist > MATCH_PC_M) continue;
-    // A different zest: id is already its own site. Do not copy this location's power onto it.
-    if (String(b.id).startsWith('zest:') && b.id !== item.id) {
-      if (item._op && b._op === item._op && dist <= MATCH_OP_M) represented = true;
-      continue;
-    }
-    const sameOp = item._op && b._op && item._op === b._op;
-    const samePc = item._pc && b._pc && item._pc === b._pc;
-    let ok = false;
-    if (sameOp && dist <= MATCH_OP_M) ok = true;
-    else if (samePc && dist <= MATCH_PC_M && isZestOrUnknown(b._op)) ok = true;
-    if (!ok) continue;
-    if (!best || dist < best.dist) best = { i, dist, sameOp, samePc };
+    if (dist > MATCH_ADDRESS_M) continue;
+    const fh = numbersOf(item);
+    const bh = numbersOf(b);
+    if (fh && bh && fh !== bh) continue;
+    if (dist > MATCH_SAME_M && !addressAgrees(item, b)) continue;
+    const otherPost = String(b.id).startsWith('zest:') && b.id !== item.id;
+    if (!best || dist < best.dist) best = { i, dist, otherPost };
   }
-  if (best) return best;
-  if (represented) return { represented: true };
-  return null;
+  if (!best) return null;
+  if (best.otherPost) return { represented: true, dist: best.dist };
+  return best;
+}
+
+function relabelZest(base) {
+  if (!base || base.op === 'Zest') return false;
+  if (!isZestDevice(base)) return false;
+  const prev = base.op;
+  base.op = 'Zest';
+  base._op = 'zest';
+  if (prev === 'Connected Kerb') delete base.fee;
+  return true;
 }
 
 function connKw(c) {
@@ -450,7 +495,8 @@ function main() {
   const baseItems = [...byId.values()];
   const grid = buildIndex(baseItems);
 
-  let added = 0, matched = 0, enriched = 0, skipped = 0, nonUk = 0, privateExcluded = 0, represented = 0, privateMarked = 0;
+  let added = 0, matched = 0, enriched = 0, skipped = 0, nonUk = 0, privateExcluded = 0, represented = 0, privateMarked = 0, relabelled = 0;
+  const claimed = new Set();
   const sampleAdds = [];
   const sampleEnriched = [];
   let matchedOther = 0;
@@ -474,11 +520,14 @@ function main() {
     const exactI = baseItems.findIndex(s => s.id === item.id);
     if (exactI >= 0) {
       matched++;
-      if (syncOwn(baseItems[exactI], item)) {
+      const own = baseItems[exactI];
+      const changed = syncOwn(own, item);
+      const relabelledNow = relabelZest(own);
+      if (relabelledNow) relabelled++;
+      if (changed || relabelledNow) {
         enriched++;
         if (sampleEnriched.length < 8) {
-          const b = baseItems[exactI];
-          sampleEnriched.push({ id: b.id, n: b.n, op: b.op, k: b.k, c: b.c, cap: b.cap, distM: 0 });
+          sampleEnriched.push({ id: own.id, n: own.n, op: own.op, k: own.k, c: own.c, cap: own.cap, distM: 0 });
         }
       }
       continue;
@@ -490,10 +539,24 @@ function main() {
       continue;
     }
     if (match) {
-      matched++;
       const base = baseItems[match.i];
-      if (!isZestOrUnknown(base._op)) matchedOther++;
+      const fh = numbersOf(item);
+      const bh = numbersOf(base);
+      if (claimed.has(base.id) && ((fh && bh && fh !== bh) || (fh && !bh))) {
+        byId.set(item.id, item);
+        baseItems.push(item);
+        const k = cellKey(item.a, item.o);
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(baseItems.length - 1);
+        if (item.access === 'private') privateMarked++;
+        added++;
+        continue;
+      }
+      claimed.add(base.id);
+      matched++;
+      if (!isZestOrUnknown(base._op) && !String(base.id).startsWith('zest:')) matchedOther++;
       let changed = enrich(base, item);
+      if (relabelZest(base)) { relabelled++; changed = true; }
       if (item.access === 'private' && match.dist <= 40) {
         if (base.access !== 'private') { base.access = 'private'; changed = true; }
         if (item.n && base.n !== item.n) { base.n = item.n; changed = true; }
@@ -555,6 +618,7 @@ function main() {
       privateExcluded,
       represented,
       removed,
+      relabelled,
       duplicateIds: deduped.dupes,
       privateMarked: outItems.filter(s => s.access === 'private' && (/st olave|university of warwick/i.test(s.n || ''))).length,
     },
@@ -588,17 +652,18 @@ function main() {
     privateExcluded,
     represented,
     removed,
+    relabelled,
     duplicateIds: deduped.dupes,
     privateMarked: outItems.filter(s => s.access === 'private' && (/st olave|university of warwick/i.test(s.n || ''))).length,
     sampleAdds,
     sampleEnriched,
     generated: meta.generated,
-    note: 'Zest open data dated 2026-12-01T15:45:01Z, CC BY 4.0. Duplicate ids keep the newest last_updated (2,015 locations). zest: ids missing from this file are dropped. The 75 m / same-postcode matcher is unchanged. St Olave\'s and the University of Warwick campus parks are private. Bakers Yard and hospital car parks stay public. Tariffs are not stored on sites. The raw snapshot is not stored in the repo.',
+    note: 'Zest open data dated 2026-12-01T15:45:01Z, CC BY 4.0. Duplicate ids keep the newest last_updated. Match zest:<id> first, then 15 m, or 15–25 m only when the house number or street agrees. A different house number is a new pin. Matched Zest Charging pins are relabelled Zest. St Olave\'s and the University of Warwick campus parks are private. Bakers Yard and hospital car parks stay public. Tariffs are not stored on sites. The raw snapshot is not stored in the repo.',
   };
   fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
   console.log('Before:', beforeCount);
   console.log('After:', outItems.length);
-  console.log('Added:', added, 'matched:', matched, 'enriched:', enriched, 'removed:', removed, 'represented:', represented, 'skipped:', skipped, 'dupes:', deduped.dupes);
+  console.log('Added:', added, 'matched:', matched, 'enriched:', enriched, 'removed:', removed, 'relabelled:', relabelled, 'represented:', represented, 'skipped:', skipped, 'dupes:', deduped.dupes);
   console.log('Wrote', OUT_PATH);
   console.log('Wrote', REPORT_PATH);
 }
