@@ -1,0 +1,101 @@
+{
+  "before": 51112,
+  "after": 51618,
+  "netNew": 506,
+  "raw": 1435,
+  "added": 506,
+  "matched": 929,
+  "enriched": 929,
+  "relabelled": 929,
+  "represented": 0,
+  "skipped": 0,
+  "tePinsWithNoFeedWithin150m": 112,
+  "orphanSample": [
+    {
+      "id": "ocm-101382",
+      "n": "Seagrave Road",
+      "ad": "35 Seagrave Road, London, SW6 1SA",
+      "a": 51.48561,
+      "o": -0.19595
+    },
+    {
+      "id": "ocm-103805",
+      "n": "Battledean Road",
+      "ad": "67 Battledean Road, London, N5 1UX",
+      "a": 51.55244,
+      "o": -0.1032
+    },
+    {
+      "id": "ocm-13148",
+      "n": "Heathrow Airport Terminal 1 Short Stay Car Park",
+      "ad": "Croydon Road, London, TW6 1RU",
+      "a": 51.47229,
+      "o": -0.452
+    },
+    {
+      "id": "ocm-13173",
+      "n": "Magdalen Street, Southwark",
+      "ad": "Magdalen Street, London, SE1 2TU",
+      "a": 51.50376,
+      "o": -0.08212
+    },
+    {
+      "id": "ocm-13224",
+      "n": "Preston Road Car Park",
+      "ad": "Preston Road, London, HA3 0QB",
+      "a": 51.57346,
+      "o": -0.29541
+    },
+    {
+      "id": "ocm-133483",
+      "n": "Pickwick Road 2",
+      "ad": "1 Pickwick Road, London, SE21 7JN",
+      "a": 51.44855,
+      "o": -0.08362
+    },
+    {
+      "id": "ocm-134304",
+      "n": "Barclay Road",
+      "ad": "Barclay Road, London, CR0 1JN",
+      "a": 51.37314,
+      "o": -0.09335
+    },
+    {
+      "id": "ocm-134308",
+      "n": "Thames Innovation Centre",
+      "ad": "2 Veridion Way, Erith, DA18 4AL",
+      "a": 51.49615,
+      "o": 0.14212
+    },
+    {
+      "id": "ocm-135565",
+      "n": "9 Hylands Mews",
+      "ad": "9 Hylands Mews, Epsom, KT18 7JX",
+      "a": 51.32457,
+      "o": -0.27391
+    },
+    {
+      "id": "ocm-135733",
+      "n": "Crossways Boulevard",
+      "ad": "Crossways Boulevard, Greenhithe, DA9 9BT",
+      "a": 51.45254,
+      "o": 0.27522
+    },
+    {
+      "id": "ocm-135887",
+      "n": "207-209 Worton Road",
+      "ad": "207-209 Worton Road, Isleworth, TW7 6DS",
+      "a": 51.46737,
+      "o": -0.33369
+    },
+    {
+      "id": "ocm-136373",
+      "n": "28 South Street",
+      "ad": "28 South Street, Rainham, RM13 8PJ",
+      "a": 51.52735,
+      "o": 0.16855
+    }
+  ],
+  "priceNote": "London PAYG from the 16 Nov 2026 published tariff: AC 68p day / 64p overnight, 50 kW 76p (the feed figure; the public page lists 77p), 150 kW+ 85p, idle 5p/min or 6p/min in Camden, Kensington and Chelsea, and Westminster. Birmingham uses the feed tariffs plus 20% VAT, and the TIME component as parking £1/h. The feed states no licence.",
+  "generated": "2026-12-03T14:06:15.560Z"
+}
