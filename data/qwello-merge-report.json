@@ -1,0 +1,34 @@
+{
+  "before": 51618,
+  "after": 51724,
+  "added": 106,
+  "enriched": 1,
+  "enrichedIds": [
+    "ocm-304025"
+  ],
+  "west": {
+    "id": "qwello:91af8bea-f6bc-4bec-9e68-597173ef36b5",
+    "n": "37 Redfern Close",
+    "ad": "37 Redfern Close, Solihull, B92 8SJ",
+    "k": 22,
+    "fee": "32.5p/kWh, 2p/min (capped at £3.60 overnight 21:00–07:00), £1 reservation",
+    "st": "2 available"
+  },
+  "city": {
+    "id": "qwello:1b44f21c-2743-4931-88f1-5b9c5bda009b",
+    "n": "2 West Smithfield",
+    "ad": "2 West Smithfield, London, EC1A 9JX",
+    "k": 3.7,
+    "fee": "42p/kWh, 2p/min (capped at £3.60 overnight 21:00–07:00), £1 reservation",
+    "st": "9 available, 1 charging"
+  },
+  "hall": {
+    "id": "ocm-304025",
+    "n": "Doddington Hall",
+    "fee": "38p/kWh, 2p/min (capped at £3.60 overnight 21:00–07:00), £1 reservation",
+    "st": "5 available",
+    "cap": 5
+  },
+  "generated": "2026-12-07T15:19:16.800Z",
+  "note": "Qwello UK open data (PCPR 2023). Prices already include VAT. One pin per site. Doddington Hall enriches ocm-304025. Other networks at the same address stay separate. The feed states no licence."
+}
