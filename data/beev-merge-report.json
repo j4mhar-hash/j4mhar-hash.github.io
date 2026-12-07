@@ -1,0 +1,21 @@
+{
+  "before": 51724,
+  "after": 52107,
+  "added": 385,
+  "enriched": 19,
+  "relabelled": 188,
+  "removed": 2,
+  "privateMarked": 6,
+  "keptAsIs": [
+    "ocm-131630",
+    "ocm-22644"
+  ],
+  "saltergate": {
+    "id": "beev:3e2b0da8-3359-4eee-a15d-a90ce33d27f3",
+    "n": "85 Saltergate",
+    "fee": "89p/kWh",
+    "k": 150
+  },
+  "generated": "2026-12-07T15:50:56.104Z",
+  "note": "Be.EV open data (PCPR 2023) via Fuuse. Prices already include VAT. Predecessor Charge Your Car, Joju and OCM MER/Mer pins that Be.EV now runs are relabelled. ocm-131630 and ocm-22644 stay as Charge Your Car. mer:, Fuuse, RAW Charging and Monta pins are untouched. No licence is stated."
+}
