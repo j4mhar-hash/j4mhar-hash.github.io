@@ -1,0 +1,22 @@
+{
+  "before": 52107,
+  "after": 52215,
+  "dragon": {
+    "enrich": 34,
+    "relabel": 73,
+    "new": 70,
+    "removed": 2,
+    "private": 11
+  },
+  "scottishpower": {
+    "enrich": 24,
+    "relabel": 1,
+    "new": 40,
+    "removed": 0,
+    "private": 0
+  },
+  "privateBefore": 91,
+  "privateAfter": 102,
+  "generated": "2026-12-14T13:06:42.186Z",
+  "note": "Dragon Charging (Clenergy) and ScottishPower Recharge (Fuuse). Prices already include VAT. Silverstone Green Energy pins that Dragon now runs are relabelled. The Llandrindod Wells post with the wrong coordinates is excluded. No licence is stated for either feed."
+}
