@@ -1,0 +1,28 @@
+{
+  "before": 52215,
+  "after": 52914,
+  "privateBefore": 102,
+  "privateAfter": 106,
+  "stats": {
+    "cgy": {
+      "enrich": 5152,
+      "relabel": 349,
+      "new": 539,
+      "private": 0
+    },
+    "mfg": {
+      "enrich": 370,
+      "relabel": 106,
+      "new": 127,
+      "private": 0
+    },
+    "parkrecharge": {
+      "enrich": 97,
+      "relabel": 29,
+      "new": 33,
+      "private": 4
+    }
+  },
+  "generated": "2026-12-14T13:44:58.877Z",
+  "note": "char.gy, MFG EV Power and Park & Recharge refreshes. Relabels are ocm- pins only. Other networks official feed pins are untouched. No pins removed."
+}
