@@ -1,0 +1,21 @@
+{
+  "before": 53033,
+  "after": 53068,
+  "privateBefore": 106,
+  "privateAfter": 106,
+  "actions": {
+    "enrich": 2,
+    "relabel": 1,
+    "new": 35
+  },
+  "prefixes": {
+    "forev": 35
+  },
+  "orphans": [
+    "ocm-460454",
+    "ocm-460455",
+    "ocm-460456"
+  ],
+  "generated": "2026-12-14T14:55:09.602Z",
+  "note": "FOR EV open data via Fuuse. Two own pins enriched, Tyndrum relabelled from Fuuse, 35 new forev: pins. Walsall orphans untouched. Nothing removed. Prices are 79p/kWh including VAT."
+}
