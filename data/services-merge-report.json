@@ -1,0 +1,21 @@
+{
+  "before": 52914,
+  "after": 53033,
+  "privateBefore": 106,
+  "privateAfter": 106,
+  "prefixes": {
+    "sc": 105,
+    "applegreen-wb": 16,
+    "moto": 3
+  },
+  "removed": [
+    "ocm-174120",
+    "ocm-175188",
+    "ocm-258848",
+    "ocm-258988",
+    "ocm-259027"
+  ],
+  "evOnTheMove": 37,
+  "generated": "2026-12-14T14:49:04.532Z",
+  "note": "Tesla from supercharge.info, Applegreen site-level pins, Moto Charge, and five Electric Highway duplicates removed. Optional Applegreen split pins were not applied. Other networks are untouched."
+}
